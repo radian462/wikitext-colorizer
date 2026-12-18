@@ -9,6 +9,7 @@ const TEXT_LIKE = new Set<TokenType>([
   "WHITESPACE", // 空白
 
   // テキストに混ざる記号
+  "PIPE", // | (テーブルはTABLE_MARKER、リンク/タグ内は別モード)
   "COLON", // :
   "SLASH", // / ("5370/NULL"的な)
   "STAR", // * (行頭リストはLIST_BULLET)

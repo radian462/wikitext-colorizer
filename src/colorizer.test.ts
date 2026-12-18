@@ -112,6 +112,13 @@ const CASES = new Map<string, TestCase>([
     },
   ],
   [
+    "本文中の単体パイプ（|）で太字が分断されない",
+    {
+      input: "**Addendum 5/12/1988 | Interview w/ SCP-4468-A-032**",
+      expected: "##blue|**Addendum 5/12/1988 | Interview w/ SCP-4468-A-032**##",
+    },
+  ],
+  [
     "上付き・下付き・等幅をまとめて囲む",
     {
       input: "X^^2^^ H,,2,,O {{code}}",
