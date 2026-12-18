@@ -20,11 +20,39 @@ body {
   );
 }
 
-.site-header::after {
-  content: "";
-  display: block;
+.site-header-bar {
   height: 22px;
   background: linear-gradient(to bottom, #535353, #444444, #3c3c3c);
+}
+
+.site-header-bar-inner {
+  height: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  font-size: 0.75rem;
+}
+
+.site-header-bar a {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+  border-left: 1px solid rgba(64, 64, 64, 0.1);
+  border-right: 1px solid rgba(64, 64, 64, 0.1);
+}
+
+.site-header-bar a:hover {
+  background: #eee;
+  color: #a01;
+  text-decoration: none;
+  border-left-color: #404040;
+  border-right-color: #404040;
 }
 
 .site-header-inner {
