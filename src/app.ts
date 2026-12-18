@@ -63,7 +63,6 @@ function parseColorInput(raw: string): ParsedColor {
 
 function setDropdownOpen(open: boolean) {
   dropdown.classList.toggle("is-active", open);
-  triggerBtn.setAttribute("aria-expanded", String(open));
 }
 
 function render() {
@@ -97,7 +96,6 @@ for (const color of PRESETS) {
   btn.className = "preset-btn";
   btn.style.background = color;
   btn.title = color;
-  btn.setAttribute("aria-label", `${color}を選択`);
   btn.addEventListener("click", () => {
     setColor(color);
     setDropdownOpen(false);

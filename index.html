@@ -49,20 +49,11 @@
 
         <div class="action-bar">
           <div class="dropdown is-up is-right" id="color-dropdown">
-            <div class="dropdown-trigger">
-              <button
-                class="button"
-                id="color-trigger"
-                type="button"
-                aria-haspopup="true"
-                aria-expanded="false"
-                aria-controls="color-menu"
-              >
-                <span class="color-dot" id="color-dot"></span>
-                <span id="color-label">blue</span>
-              </button>
-            </div>
-            <div class="dropdown-menu" id="color-menu" role="menu">
+            <button class="button" id="color-trigger">
+              <span class="color-dot" id="color-dot"></span>
+              <span id="color-label">blue</span>
+            </button>
+            <div class="dropdown-menu">
               <div class="dropdown-content p-3 color-popover">
                 <p class="is-size-7 has-text-grey mb-2">プリセット</p>
                 <div class="color-presets mb-3" id="color-presets"></div>
@@ -74,7 +65,6 @@
                       id="color-picker"
                       class="input is-small color-picker-input"
                       value="#0000ff"
-                      aria-label="カラーピッカー"
                     />
                   </p>
                   <p class="control is-expanded">
@@ -84,7 +74,6 @@
                       class="input is-small"
                       value="blue"
                       placeholder="blue / #ff5500"
-                      aria-label="色名またはHEXコード"
                     />
                   </p>
                 </div>
@@ -92,7 +81,7 @@
             </div>
           </div>
 
-          <button class="button" id="copy" type="button" disabled>Copy</button>
+          <button class="button" id="copy" disabled>Copy</button>
         </div>
       </div>
     </main>
