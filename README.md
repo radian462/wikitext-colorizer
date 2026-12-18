@@ -1,15 +1,12 @@
 # wikitext-colorizer
 
-To install dependencies:
+翻訳作業などで、Wikidot構文を壊さずに本文テキストだけを色付けするためのツールです。
+
+## Build
 
 ```bash
+git clone https://github.com/radian462/wikitext-colorizer
+cd wikitext-colorizer
 bun install
+bun run build
 ```
-
-To run:
-
-```bash
-bun run index.ts
-```
-
-This project was created using `bun init` in bun v1.3.14. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
