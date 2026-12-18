@@ -132,12 +132,20 @@ main.section {
 
 .color-dot {
   display: inline-block;
+  flex-shrink: 0;
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 3px;
   border: 1px solid rgba(0, 0, 0, 0.25);
   background: blue;
   margin-right: 0.45rem;
+}
+
+#color-label {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .color-popover {

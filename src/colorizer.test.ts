@@ -73,6 +73,22 @@ const CASES = new Map<string, TestCase>([
     },
   ],
   [
+    "色指定引数（3桁HEXは6桁に展開される）",
+    {
+      color: "#f50",
+      input: "短縮HEX",
+      expected: "##ff5500|短縮HEX##",
+    },
+  ],
+  [
+    "色指定引数（複数の先頭#を除去する）",
+    {
+      color: "##ff5500",
+      input: "二重シャープ",
+      expected: "##ff5500|二重シャープ##",
+    },
+  ],
+  [
     "複数行は行ごとに色付けされる",
     {
       input: dedent`
@@ -505,6 +521,148 @@ const CASES = new Map<string, TestCase>([
         ##blue|**説明:**## [[[SCP-6718]]] ##blue|は異常です##[[footnote]]##blue|注釈##[[/footnote]]##blue|。##
         [[/div]]
       `,
+    },
+  ],
+
+  // === エッジケース・リグレッション ===
+  [
+    "文中の _・=・[データ削除済] が分断されない",
+    {
+      input: "対象は [データ削除済] です / a_b = 1",
+      expected: "##blue|対象は [データ削除済] です / a_b = 1##",
+    },
+  ],
+  [
+    "インライン装飾内の =・_・[1, 2] で分断されない",
+    {
+      input: dedent`
+        **太字 A = B 太字**
+        //italic snake_case italic//
+        {{const foo_bar = [1, 2];}}
+      `,
+      expected: dedent`
+        ##blue|**太字 A = B 太字**##
+        ##blue|//italic snake_case italic//##
+        ##blue|{{const foo_bar = [1, 2];}}##
+      `,
+    },
+  ],
+  [
+    "生URLやWikidot変数内の _・= が壊れない",
+    {
+      input: dedent`
+        https://example.com/foo_bar?a=1&b=2
+        {$var_name} %%title_linked%%
+      `,
+      expected: dedent`
+        ##blue|https://example.com/foo_bar?a=1&b=2##
+        ##blue|{$var_name} %%title_linked%%##
+      `,
+    },
+  ],
+  [
+    "閉じていない [ や @@ や [[ で以降の色付けが止まらない",
+    {
+      input: dedent`
+        半開区間 [0, 1) を考える。
+        未閉じ @@ テスト
+        未閉じ [[ テスト
+        次の行
+      `,
+      expected: dedent`
+        ##blue|半開区間 [0, 1) を考える。##
+        ##blue|未閉じ @@ テスト##
+        ##blue|未閉じ [[ テスト##
+        ##blue|次の行##
+      `,
+    },
+  ],
+  [
+    "既存の色構文 ##color|text## を壊さずスキップする",
+    {
+      input: "外側 ##red|赤色## 外側2",
+      expected: "##blue|外側## ##red|赤色## ##blue|外側2##",
+    },
+  ],
+  [
+    "[[math]]・[[embed]]・[[gallery]]・[[bibliography]] の中身はスキップ",
+    {
+      input: dedent`
+        [[math]]
+        E = mc^2
+        [[/math]]
+        [[embed]]
+        <iframe src="https://example.com"></iframe>
+        [[/embed]]
+        [[gallery]]
+        : image1.jpg
+        [[/gallery]]
+        [[bibliography]]
+        : label : 文献情報
+        [[/bibliography]]
+        本文
+      `,
+      expected: dedent`
+        [[math]]
+        E = mc^2
+        [[/math]]
+        [[embed]]
+        <iframe src="https://example.com"></iframe>
+        [[/embed]]
+        [[gallery]]
+        : image1.jpg
+        [[/gallery]]
+        [[bibliography]]
+        : label : 文献情報
+        [[/bibliography]]
+        ##blue|本文##
+      `,
+    },
+  ],
+  [
+    "目次除外見出し +* / ++* が壊れない",
+    {
+      input: dedent`
+        +* 目次除外1
+        ++* 目次除外2
+      `,
+      expected: dedent`
+        +* ##blue|目次除外1##
+        ++* ##blue|目次除外2##
+      `,
+    },
+  ],
+  [
+    "定義リスト : 用語 : 説明文 が壊れない",
+    {
+      input: ": 用語 : 説明文",
+      expected: ": ##blue|用語## : ##blue|説明文##",
+    },
+  ],
+  [
+    "スペースなしの行頭 #・+・*・>・= は通常テキストとして色付けされる",
+    {
+      input: dedent`
+        #ハッシュタグ
+        +100
+        *注釈
+        >引用
+        =文字
+      `,
+      expected: dedent`
+        ##blue|#ハッシュタグ##
+        ##blue|+100##
+        ##blue|*注釈##
+        ##blue|>引用##
+        ##blue|=文字##
+      `,
+    },
+  ],
+  [
+    "文字入りの @@...@@ は外側から色付けされる",
+    {
+      input: "テスト @@**非太字**@@ テスト",
+      expected: "##blue|テスト @@**非太字**@@ テスト##",
     },
   ],
 ]);

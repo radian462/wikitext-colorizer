@@ -19,62 +19,111 @@ const presetsEl = $<HTMLDivElement>("color-presets");
 let currentColor = "blue";
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
+const canvasCtx = document.createElement("canvas").getContext("2d");
+
+function cssColorToHex(cssColor: string): string | null {
+  if (!canvasCtx) return null;
+  canvasCtx.fillStyle = "#000000";
+  canvasCtx.fillStyle = cssColor;
+  const normalized = canvasCtx.fillStyle;
+  return /^#[0-9a-fA-F]{6}$/.test(normalized) ? normalized : null;
+}
+
+type ParsedColor =
+  | { valid: true; wikidot: string; css: string; hex: string }
+  | { valid: false };
+
+function parseColorInput(raw: string): ParsedColor {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, wikidot: "blue", css: "blue", hex: "#0000ff" };
+  }
+
+  const cleaned = trimmed.replace(/^#+/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const hex6 = cleaned
+      .split("")
+      .map((c) => c + c)
+      .join("")
+      .toLowerCase();
+    return { valid: true, wikidot: hex6, css: `#${hex6}`, hex: `#${hex6}` };
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    const hex6 = cleaned.toLowerCase();
+    return { valid: true, wikidot: hex6, css: `#${hex6}`, hex: `#${hex6}` };
+  }
+  if (/^[a-zA-Z]+$/.test(cleaned) && CSS.supports("color", cleaned)) {
+    const name = cleaned.toLowerCase();
+    const hex = cssColorToHex(name) ?? "#0000ff";
+    return { valid: true, wikidot: name, css: name, hex };
+  }
+
+  return { valid: false };
+}
+
+function setDropdownOpen(open: boolean) {
+  dropdown.classList.toggle("is-active", open);
+  triggerBtn.setAttribute("aria-expanded", String(open));
+}
+
+function render() {
+  outputEl.value = wtColorize(inputEl.value, currentColor);
+  copyBtn.disabled = !outputEl.value;
+}
+
+function setColor(raw: string, fromText = false) {
+  const parsed = parseColorInput(raw);
+  if (!parsed.valid) {
+    colorText.classList.add("is-danger");
+    colorDot.style.background = "transparent";
+    return;
+  }
+
+  colorText.classList.remove("is-danger");
+  currentColor = parsed.wikidot;
+  colorDot.style.background = parsed.css;
+  colorLabel.textContent = parsed.wikidot;
+  colorPicker.value = parsed.hex;
+  if (!fromText) {
+    colorText.value = parsed.wikidot;
+  }
+  render();
+}
+
 // プリセットボタンを生成
 for (const color of PRESETS) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "preset-btn";
-  btn.dataset.color = color;
   btn.style.background = color;
   btn.title = color;
+  btn.setAttribute("aria-label", `${color}を選択`);
+  btn.addEventListener("click", () => {
+    setColor(color);
+    setDropdownOpen(false);
+  });
   presetsEl.appendChild(btn);
-}
-
-function render() {
-  outputEl.value = wtColorize(inputEl.value, currentColor);
-}
-
-function setColor(color: string, fromText = false) {
-  currentColor = color.trim() || "blue";
-  colorDot.style.background = currentColor;
-  colorLabel.textContent = currentColor;
-  if (!fromText) {
-    colorText.value = currentColor;
-  }
-  if (/^#[0-9a-fA-F]{6}$/.test(currentColor)) {
-    colorPicker.value = currentColor;
-  }
-  render();
 }
 
 // ドロップダウン開閉
 triggerBtn.addEventListener("click", (e) => {
   e.stopPropagation();
-  dropdown.classList.toggle("is-active");
+  setDropdownOpen(!dropdown.classList.contains("is-active"));
 });
 
 document.addEventListener("click", (e) => {
   if (!dropdown.contains(e.target as Node)) {
-    dropdown.classList.remove("is-active");
+    setDropdownOpen(false);
   }
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    dropdown.classList.remove("is-active");
+    setDropdownOpen(false);
   }
 });
 
-// プリセット・ピッカー・テキスト入力
-presetsEl.addEventListener("click", (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
-    ".preset-btn",
-  );
-  if (!btn?.dataset.color) return;
-  setColor(btn.dataset.color);
-  dropdown.classList.remove("is-active");
-});
-
+// ピッカー・テキスト入力
 colorPicker.addEventListener("input", () => setColor(colorPicker.value));
 colorText.addEventListener("input", () => setColor(colorText.value, true));
 
@@ -97,6 +146,7 @@ inputEl.addEventListener("scroll", () => syncScroll(inputEl, outputEl));
 outputEl.addEventListener("scroll", () => syncScroll(outputEl, inputEl));
 
 copyBtn.addEventListener("click", async () => {
+  if (!outputEl.value) return;
   await navigator.clipboard.writeText(outputEl.value);
   copyBtn.textContent = "Copied!";
   clearTimeout(copyTimer);
@@ -104,3 +154,6 @@ copyBtn.addEventListener("click", async () => {
     copyBtn.textContent = "Copy";
   }, 1500);
 });
+
+// 初期状態の反映
+copyBtn.disabled = !outputEl.value;
