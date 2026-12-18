@@ -10,7 +10,7 @@ const TEXT_LIKE = new Set<TokenType>([
 
   // テキストに混ざる記号
   "PIPE", // | (テーブルはTABLE_MARKER、リンク/タグ内は別モード)
-  "SLASH", // / ("5370/NULL"的な)
+  "SLASH", // / ("Thaumiel/Neutralized"的な)
   "STAR", // * (行頭リストはLIST_BULLET)
   "HASH", // # (行頭番号はLIST_NUMBER、## は COLOR_MARKER)
   "AT", // @

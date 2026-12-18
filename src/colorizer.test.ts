@@ -45,15 +45,15 @@ const CASES = new Map<string, TestCase>([
   [
     "英数字・ハイフン・スラッシュが1つにまとまる",
     {
-      input: "SCP-6718 5370/NULL",
-      expected: "##blue|SCP-6718 5370/NULL##",
+      input: "オブジェクトクラス: Thaumiel/Neutralized",
+      expected: "##blue|オブジェクトクラス: Thaumiel/Neutralized##",
     },
   ],
   [
     "前後の空白は外に出す",
     {
-      input: "  SCP-6718  ",
-      expected: "  ##blue|SCP-6718##  ",
+      input: "  SCP-173  ",
+      expected: "  ##blue|SCP-173##  ",
     },
   ],
   [
@@ -130,8 +130,8 @@ const CASES = new Map<string, TestCase>([
   [
     "本文中の単体パイプ（|）で太字が分断されない",
     {
-      input: "**Addendum 5/12/1988 | Interview w/ SCP-4468-A-032**",
-      expected: "##blue|**Addendum 5/12/1988 | Interview w/ SCP-4468-A-032**##",
+      input: "**項目A | 項目B**",
+      expected: "##blue|**項目A | 項目B**##",
     },
   ],
   [
@@ -252,22 +252,22 @@ const CASES = new Map<string, TestCase>([
   [
     "内部リンク [[[...]]]",
     {
-      input: "参照: [[[SCP-6718]]] です",
-      expected: "##blue|参照:## [[[SCP-6718]]] ##blue|です##",
+      input: "参照: [[[SCP-173]]]",
+      expected: "##blue|参照:## [[[SCP-173]]]",
     },
   ],
   [
     "表示テキスト付き内部リンク [[[page|text]]]",
     {
-      input: "[[[scp-6718|SCP-6718]]] の記事",
-      expected: "[[[scp-6718|SCP-6718]]] ##blue|の記事##",
+      input: "[[[scp-173|彫刻]]] の記事",
+      expected: "[[[scp-173|彫刻]]] ##blue|の記事##",
     },
   ],
   [
     "別タブ内部リンク [[[*...]]]",
     {
-      input: "[[[*SCP-6718]]] を開く",
-      expected: "[[[*SCP-6718]]] ##blue|を開く##",
+      input: "[[[*SCP-173]]] を開く",
+      expected: "[[[*SCP-173]]] ##blue|を開く##",
     },
   ],
   [
@@ -375,8 +375,8 @@ const CASES = new Map<string, TestCase>([
   [
     "ユーザータグ [[*user ...]]",
     {
-      input: "**著者:** [[*user radian462]]",
-      expected: "##blue|**著者:**## [[*user radian462]]",
+      input: "**著者:** [[*user example]]",
+      expected: "##blue|**著者:**## [[*user example]]",
     },
   ],
   [
@@ -499,7 +499,7 @@ const CASES = new Map<string, TestCase>([
     },
   ],
   [
-    "複合ケース（CSS・Rate・見出し・引用・脚注・リンク混在）",
+    "複合ケース（CSS・Rate・見出し・div・脚注・リンク混在）",
     {
       input: dedent`
         [[module CSS]]
@@ -507,8 +507,8 @@ const CASES = new Map<string, TestCase>([
         [[/module]]
         [[module Rate]]
         ++ 概要
-        [[div class="blockquote"]]
-        **説明:** [[[SCP-6718]]] は異常です[[footnote]]注釈[[/footnote]]。
+        [[div class="box"]]
+        **説明:** [[[sample-page]]] を参照[[footnote]]注釈[[/footnote]]。
         [[/div]]
       `,
       expected: dedent`
@@ -517,8 +517,8 @@ const CASES = new Map<string, TestCase>([
         [[/module]]
         [[module Rate]]
         ++ ##blue|概要##
-        [[div class="blockquote"]]
-        ##blue|**説明:**## [[[SCP-6718]]] ##blue|は異常です##[[footnote]]##blue|注釈##[[/footnote]]##blue|。##
+        [[div class="box"]]
+        ##blue|**説明:**## [[[sample-page]]] ##blue|を参照##[[footnote]]##blue|注釈##[[/footnote]]##blue|。##
         [[/div]]
       `,
     },
