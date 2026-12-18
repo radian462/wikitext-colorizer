@@ -5,12 +5,13 @@
   "private": true,
   "scripts": {
     "dev": "bun index.html",
-    "build": "bun build index.html --outdir=dist --minify",
+    "build": "rm -rf dist && bun build index.html --outdir=dist --minify && bunx purgecss --css dist/*.css --content index.html src/app.ts --output dist",
     "test": "bun test"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "purgecss": "^9.1.0"
   },
   "peerDependencies": {
     "typescript": "^5"
