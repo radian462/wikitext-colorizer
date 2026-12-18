@@ -78,8 +78,23 @@ presetsEl.addEventListener("click", (e) => {
 colorPicker.addEventListener("input", () => setColor(colorPicker.value));
 colorText.addEventListener("input", () => setColor(colorText.value, true));
 
-// リアルタイム変換 & コピー
+// リアルタイム変換 & スクロール連動 & コピー
 inputEl.addEventListener("input", render);
+
+let syncing = false;
+function syncScroll(from: HTMLTextAreaElement, to: HTMLTextAreaElement) {
+  if (syncing) return;
+  syncing = true;
+  const maxFrom = from.scrollHeight - from.clientHeight;
+  const maxTo = to.scrollHeight - to.clientHeight;
+  to.scrollTop = maxFrom > 0 ? (from.scrollTop / maxFrom) * maxTo : 0;
+  requestAnimationFrame(() => {
+    syncing = false;
+  });
+}
+
+inputEl.addEventListener("scroll", () => syncScroll(inputEl, outputEl));
+outputEl.addEventListener("scroll", () => syncScroll(outputEl, inputEl));
 
 copyBtn.addEventListener("click", async () => {
   await navigator.clipboard.writeText(outputEl.value);
