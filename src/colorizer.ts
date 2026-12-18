@@ -1,5 +1,5 @@
 import { tokenize } from "@wdprlib/parser";
-import type { Token, TokenType } from "@wdprlib/parser";
+import type { TokenType } from "@wdprlib/parser";
 
 // 疑似テキストを定義
 const TEXT_LIKE = new Set<TokenType>([

@@ -1,8 +1,13 @@
 {
   "name": "wikitext-colorizer",
-  "module": "index.ts",
+  "module": "src/colorizer.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "dev": "bun index.html",
+    "build": "bun build index.html --outdir=dist --minify",
+    "test": "bun test"
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "prettier": "^3.10.3"

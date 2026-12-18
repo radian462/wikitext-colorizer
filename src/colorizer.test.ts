@@ -1,5 +1,17 @@
 import { describe, test, expect } from "bun:test";
-import { wtColorize } from "./index";
+import { wtColorize } from "./colorizer";
+
+function dedent(strings: TemplateStringsArray, ...values: unknown[]): string {
+  const raw = String.raw(strings, ...values);
+  const lines = raw
+    .replace(/^\n/, "")
+    .replace(/\n[ \t]*$/, "")
+    .split("\n");
+  const indent = Math.min(
+    ...lines.filter((l) => l.trim()).map((l) => l.match(/^[ \t]*/)![0].length),
+  );
+  return lines.map((l) => l.slice(indent)).join("\n");
+}
 
 type TestCase = {
   input: string;
@@ -63,16 +75,31 @@ const CASES = new Map<string, TestCase>([
   [
     "複数行は行ごとに色付けされる",
     {
-      input: "1行目\n" + "2行目\n" + "\n" + "3行目",
-      expected:
-        "##blue|1行目##\n" + "##blue|2行目##\n" + "\n" + "##blue|3行目##",
+      input: dedent`
+        1行目
+        2行目
+
+        3行目
+      `,
+      expected: dedent`
+        ##blue|1行目##
+        ##blue|2行目##
+
+        ##blue|3行目##
+      `,
     },
   ],
   [
     "行末の強制改行（スペース + _）を壊さない",
     {
-      input: "文章 _\n" + "次の行",
-      expected: "##blue|文章## _\n" + "##blue|次の行##",
+      input: dedent`
+        文章 _
+        次の行
+      `,
+      expected: dedent`
+        ##blue|文章## _
+        ##blue|次の行##
+      `,
     },
   ],
 
@@ -110,15 +137,27 @@ const CASES = new Map<string, TestCase>([
   [
     "箇条書きリスト（*）",
     {
-      input: "* 項目1\n" + "* 項目2",
-      expected: "* ##blue|項目1##\n" + "* ##blue|項目2##",
+      input: dedent`
+        * 項目1
+        * 項目2
+      `,
+      expected: dedent`
+        * ##blue|項目1##
+        * ##blue|項目2##
+      `,
     },
   ],
   [
     "番号付きリスト（#）",
     {
-      input: "# 項目1\n" + "# 項目2",
-      expected: "# ##blue|項目1##\n" + "# ##blue|項目2##",
+      input: dedent`
+        # 項目1
+        # 項目2
+      `,
+      expected: dedent`
+        # ##blue|項目1##
+        # ##blue|項目2##
+      `,
     },
   ],
   [
@@ -138,24 +177,44 @@ const CASES = new Map<string, TestCase>([
   [
     "水平線（----）",
     {
-      input: "上\n" + "----\n" + "下",
-      expected: "##blue|上##\n" + "----\n" + "##blue|下##",
+      input: dedent`
+        上
+        ----
+        下
+      `,
+      expected: dedent`
+        ##blue|上##
+        ----
+        ##blue|下##
+      `,
     },
   ],
   [
     "テーブル",
     {
-      input: "||~ 見出し ||~ 詳細 ||\n" + "|| セル1 || セル2 ||",
-      expected:
-        "||~ ##blue|見出し## ||~ ##blue|詳細## ||\n" +
-        "|| ##blue|セル1## || ##blue|セル2## ||",
+      input: dedent`
+        ||~ 見出し ||~ 詳細 ||
+        || セル1 || セル2 ||
+      `,
+      expected: dedent`
+        ||~ ##blue|見出し## ||~ ##blue|詳細## ||
+        || ##blue|セル1## || ##blue|セル2## ||
+      `,
     },
   ],
   [
     "区切り（====）を壊さない",
     {
-      input: "====\n" + "本文\n" + "====",
-      expected: "====\n" + "##blue|本文##\n" + "====",
+      input: dedent`
+        ====
+        本文
+        ====
+      `,
+      expected: dedent`
+        ====
+        ##blue|本文##
+        ====
+      `,
     },
   ],
 
@@ -212,8 +271,14 @@ const CASES = new Map<string, TestCase>([
   [
     "インラインRaw @@ @@",
     {
-      input: "前 @@ @@ 後\n" + "次の行",
-      expected: "##blue|前## @@ @@ ##blue|後##\n" + "##blue|次の行##",
+      input: dedent`
+        前 @@ @@ 後
+        次の行
+      `,
+      expected: dedent`
+        ##blue|前## @@ @@ ##blue|後##
+        ##blue|次の行##
+      `,
     },
   ],
   [
@@ -226,9 +291,18 @@ const CASES = new Map<string, TestCase>([
   [
     "属性なしコードブロック [[code]]...[[/code]]",
     {
-      input: "[[code]]\n" + "const x = 1;\n" + "[[/code]]\n" + "本文",
-      expected:
-        "[[code]]\n" + "const x = 1;\n" + "[[/code]]\n" + "##blue|本文##",
+      input: dedent`
+        [[code]]
+        const x = 1;
+        [[/code]]
+        本文
+      `,
+      expected: dedent`
+        [[code]]
+        const x = 1;
+        [[/code]]
+        ##blue|本文##
+      `,
     },
   ],
 
@@ -236,25 +310,35 @@ const CASES = new Map<string, TestCase>([
   [
     "div タグの中身は色付けし、タグ自体は素通し",
     {
-      input: '[[div class="box"]]\n' + "本文\n" + "[[/div]]",
-      expected: '[[div class="box"]]\n' + "##blue|本文##\n" + "[[/div]]",
+      input: dedent`
+        [[div class="box"]]
+        本文
+        [[/div]]
+      `,
+      expected: dedent`
+        [[div class="box"]]
+        ##blue|本文##
+        [[/div]]
+      `,
     },
   ],
   [
     "入れ子の div タグ",
     {
-      input:
-        '[[div class="a"]]\n' +
-        '[[div class="b"]]\n' +
-        "中\n" +
-        "[[/div]]\n" +
-        "[[/div]]",
-      expected:
-        '[[div class="a"]]\n' +
-        '[[div class="b"]]\n' +
-        "##blue|中##\n" +
-        "[[/div]]\n" +
-        "[[/div]]",
+      input: dedent`
+        [[div class="a"]]
+        [[div class="b"]]
+        中
+        [[/div]]
+        [[/div]]
+      `,
+      expected: dedent`
+        [[div class="a"]]
+        [[div class="b"]]
+        ##blue|中##
+        [[/div]]
+        [[/div]]
+      `,
     },
   ],
   [
@@ -275,20 +359,31 @@ const CASES = new Map<string, TestCase>([
   [
     "複数行 include タグは丸ごとスキップ",
     {
-      input:
-        "[[include :scp-jp:component:test\n" + "|param=値\n" + "]]\n" + "本文",
-      expected:
-        "[[include :scp-jp:component:test\n" +
-        "|param=値\n" +
-        "]]\n" +
-        "##blue|本文##",
+      input: dedent`
+        [[include :scp-jp:component:test
+        |param=値
+        ]]
+        本文
+      `,
+      expected: dedent`
+        [[include :scp-jp:component:test
+        |param=値
+        ]]
+        ##blue|本文##
+      `,
     },
   ],
   [
     "単発 module Rate の後ろもちゃんと色付けされる",
     {
-      input: "[[module Rate]]\n" + "本文",
-      expected: "[[module Rate]]\n" + "##blue|本文##",
+      input: dedent`
+        [[module Rate]]
+        本文
+      `,
+      expected: dedent`
+        [[module Rate]]
+        ##blue|本文##
+      `,
     },
   ],
 
@@ -296,90 +391,113 @@ const CASES = new Map<string, TestCase>([
   [
     "[[module CSS]] の中身はスキップし、後ろは色付け",
     {
-      input:
-        "[[module CSS]]\n" +
-        "body { color: red; }\n" +
-        "[[/module]]\n" +
-        "本文",
-      expected:
-        "[[module CSS]]\n" +
-        "body { color: red; }\n" +
-        "[[/module]]\n" +
-        "##blue|本文##",
+      input: dedent`
+        [[module CSS]]
+        body { color: red; }
+        [[/module]]
+        本文
+      `,
+      expected: dedent`
+        [[module CSS]]
+        body { color: red; }
+        [[/module]]
+        ##blue|本文##
+      `,
     },
   ],
   [
     "大文字 [[MODULE CSS]] でもスキップされる",
     {
-      input:
-        "[[MODULE CSS]]\n" +
-        ".a { display: none; }\n" +
-        "[[/MODULE]]\n" +
-        "本文",
-      expected:
-        "[[MODULE CSS]]\n" +
-        ".a { display: none; }\n" +
-        "[[/MODULE]]\n" +
-        "##blue|本文##",
+      input: dedent`
+        [[MODULE CSS]]
+        .a { display: none; }
+        [[/MODULE]]
+        本文
+      `,
+      expected: dedent`
+        [[MODULE CSS]]
+        .a { display: none; }
+        [[/MODULE]]
+        ##blue|本文##
+      `,
     },
   ],
   [
     "[[html]] の中身はスキップし、後ろは色付け",
     {
-      input: "[[html]]\n" + "<p>Hello</p>\n" + "[[/html]]\n" + "本文",
-      expected:
-        "[[html]]\n" + "<p>Hello</p>\n" + "[[/html]]\n" + "##blue|本文##",
+      input: dedent`
+        [[html]]
+        <p>Hello</p>
+        [[/html]]
+        本文
+      `,
+      expected: dedent`
+        [[html]]
+        <p>Hello</p>
+        [[/html]]
+        ##blue|本文##
+      `,
     },
   ],
   [
     '属性付き [[code type="css"]] の中身はスキップ',
     {
-      input:
-        '[[code type="css"]]\n' +
-        "body { margin: 0; }\n" +
-        "[[/code]]\n" +
-        "本文",
-      expected:
-        '[[code type="css"]]\n' +
-        "body { margin: 0; }\n" +
-        "[[/code]]\n" +
-        "##blue|本文##",
+      input: dedent`
+        [[code type="css"]]
+        body { margin: 0; }
+        [[/code]]
+        本文
+      `,
+      expected: dedent`
+        [[code type="css"]]
+        body { margin: 0; }
+        [[/code]]
+        ##blue|本文##
+      `,
     },
   ],
   [
     "raw_block 内に無関係な閉じタグ [[/div]] があっても抜けない",
     {
-      input:
-        "[[html]]\n" + "[[/div]]\n" + "still raw\n" + "[[/html]]\n" + "本文",
-      expected:
-        "[[html]]\n" +
-        "[[/div]]\n" +
-        "still raw\n" +
-        "[[/html]]\n" +
-        "##blue|本文##",
+      input: dedent`
+        [[html]]
+        [[/div]]
+        still raw
+        [[/html]]
+        本文
+      `,
+      expected: dedent`
+        [[html]]
+        [[/div]]
+        still raw
+        [[/html]]
+        ##blue|本文##
+      `,
     },
   ],
   [
     "複合ケース（CSS・Rate・見出し・引用・脚注・リンク混在）",
     {
-      input:
-        "[[module CSS]]\n" +
-        ".box { color: red; }\n" +
-        "[[/module]]\n" +
-        "[[module Rate]]\n" +
-        "++ 概要\n" +
-        '[[div class="blockquote"]]\n' +
-        "**説明:** [[[SCP-6718]]] は異常です[[footnote]]注釈[[/footnote]]。\n" +
-        "[[/div]]",
-      expected:
-        "[[module CSS]]\n" +
-        ".box { color: red; }\n" +
-        "[[/module]]\n" +
-        "[[module Rate]]\n" +
-        "++ ##blue|概要##\n" +
-        '[[div class="blockquote"]]\n' +
-        "##blue|**説明:**## [[[SCP-6718]]] ##blue|は異常です##[[footnote]]##blue|注釈##[[/footnote]]##blue|。##\n" +
-        "[[/div]]",
+      input: dedent`
+        [[module CSS]]
+        .box { color: red; }
+        [[/module]]
+        [[module Rate]]
+        ++ 概要
+        [[div class="blockquote"]]
+        **説明:** [[[SCP-6718]]] は異常です[[footnote]]注釈[[/footnote]]。
+        [[/div]]
+      `,
+      expected: dedent`
+        [[module CSS]]
+        .box { color: red; }
+        [[/module]]
+        [[module Rate]]
+        ++ ##blue|概要##
+        [[div class="blockquote"]]
+        ##blue|**説明:**## [[[SCP-6718]]] ##blue|は異常です##[[footnote]]##blue|注釈##[[/footnote]]##blue|。##
+        [[/div]]
+      `,
     },
   ],
 ]);
