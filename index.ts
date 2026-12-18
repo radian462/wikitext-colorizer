@@ -46,7 +46,8 @@ const RAW_BLOCKS = new Set(["code", "html"]);
 
 type MODE = "normal" | "scope" | "raw_block" | "tag";
 
-function wtColorize(text: string, color = "blue"): string {
+export function wtColorize(text: string, color = "blue"): string {
+  color = color.replace(/^#/, "");
   const tokens = tokenize(text);
   let output = "";
   let buf = "";
