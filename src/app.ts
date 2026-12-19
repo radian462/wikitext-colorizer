@@ -30,8 +30,7 @@ function cssColorToHex(cssColor: string): string | null {
 }
 
 type ParsedColor =
-  | { valid: true; wikidot: string; css: string; hex: string }
-  | { valid: false };
+  { valid: true; wikidot: string; css: string; hex: string } | { valid: false };
 
 function parseColorInput(raw: string): ParsedColor {
   const trimmed = raw.trim();

@@ -2,46 +2,49 @@ import { tokenize } from "@wdprlib/parser";
 import type { Token, TokenType } from "@wdprlib/parser";
 
 // 疑似テキストを定義
+// prettier-ignore
 const TEXT_LIKE = new Set<TokenType>([
   // 基本テキスト
   "TEXT",
-  "IDENTIFIER", // 英数字の塊
-  "WHITESPACE", // 空白
+  "IDENTIFIER",         // 英数字の塊
+  "WHITESPACE",         // 空白
 
   // テキストに混ざる記号
-  "PIPE", // | (テーブルはTABLE_MARKER、リンク/タグ内は別モード)
-  "SLASH", // / ("Thaumiel/Neutralized"的な)
-  "STAR", // * (行頭リストはLIST_BULLET)
-  "HASH", // # (行頭番号はLIST_NUMBER、## は COLOR_MARKER)
-  "AT", // @
-  "AMPERSAND", // &
-  "BACKSLASH", // \ (行末改行はBACKSLASH_BREAK)
-  "QUOTED_STRING", // "..." (タグ内はinTag)
-  "LEFT_DOUBLE_ANGLE", // <<
+  "PIPE",               // | (テーブルはTABLE_MARKER、リンク/タグ内は別モード)
+  "SLASH",              // / ("Thaumiel/Neutralized"的な)
+  "STAR",               // * (行頭リストはLIST_BULLET)
+  "HASH",               // # (行頭番号はLIST_NUMBER、## は COLOR_MARKER)
+  "AT",                 // @
+  "AMPERSAND",          // &
+  "BACKSLASH",          // \ (行末改行はBACKSLASH_BREAK)
+  "QUOTED_STRING",      // "..." (タグ内はinTag)
+  "LEFT_DOUBLE_ANGLE",  // <<
   "RIGHT_DOUBLE_ANGLE", // >>
-  "BRACKET_CLOSE", // 単体の ]
+  "BRACKET_CLOSE",      // 単体の ]
 
   // 装飾構文
-  "BOLD_MARKER", // **
-  "ITALIC_MARKER", // //
-  "UNDERLINE_MARKER", // __
-  "STRIKE_MARKER", // --
-  "SUPER_MARKER", // ^^
-  "SUB_MARKER", // ,,
-  "MONO_MARKER", // {{
-  "MONO_CLOSE", // }}
+  "BOLD_MARKER",        // **
+  "ITALIC_MARKER",      // //
+  "UNDERLINE_MARKER",   // __
+  "STRIKE_MARKER",      // --
+  "SUPER_MARKER",       // ^^
+  "SUB_MARKER",         // ,,
+  "MONO_MARKER",        // {{
+  "MONO_CLOSE",         // }}
 ]);
 
+// prettier-ignore
 const INLINE_SCOPES = new Map<TokenType, TokenType>([
-  ["LINK_OPEN", "LINK_CLOSE"], // [[[ ... ]]]
-  ["BRACKET_STAR", "BRACKET_CLOSE"], // [*URL テキスト]
+  ["LINK_OPEN",      "LINK_CLOSE"],    // [[[ ... ]]]
+  ["BRACKET_STAR",   "BRACKET_CLOSE"], // [*URL テキスト]
   ["BRACKET_ANCHOR", "BRACKET_CLOSE"], // [#名前]
 ]);
 
+// prettier-ignore
 const BLOCK_SCOPES = new Map<TokenType, TokenType>([
-  ["COMMENT_OPEN", "COMMENT_CLOSE"], // [!-- ... --]
+  ["COMMENT_OPEN",   "COMMENT_CLOSE"],   // [!-- ... --]
   ["RAW_BLOCK_OPEN", "RAW_BLOCK_CLOSE"], // @< ... >@
-  ["CODE_OPEN", "CODE_CLOSE"], // [[code]]...[[/code]]
+  ["CODE_OPEN",      "CODE_CLOSE"],      // [[code]]...[[/code]]
 ]);
 
 const RAW_BLOCKS = new Set([
@@ -81,7 +84,11 @@ function findClosing(
   return -1;
 }
 
-function isUrlBracket(tokens: Token[], openIdx: number, closeIdx: number): boolean {
+function isUrlBracket(
+  tokens: Token[],
+  openIdx: number,
+  closeIdx: number,
+): boolean {
   let inner = "";
   for (let j = openIdx + 1; j < closeIdx; j++) {
     inner += tokens[j]!.value;
