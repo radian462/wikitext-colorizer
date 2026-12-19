@@ -1,5 +1,14 @@
+@font-face {
+  font-family: "Sans Normalcy";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://cdn.scpwiki.com/theme/en/sigma/fonts/Sans-Normalcy.woff2")
+    format("woff2");
+}
+
 :root {
-  --header-height: 130px;
+  --header-height: 140px;
 }
 
 body {
@@ -11,19 +20,38 @@ body {
 
 /* Header */
 .site-header {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
-  background: linear-gradient(
-    to bottom,
-    #140c0c 0%,
-    #140c0c 43%,
-    #472b2b 72%,
-    #714545 100%
-  );
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(115, 70, 70, 0.25) 0px,
+      rgba(115, 70, 70, 0.25) 0.8px,
+      transparent 0.8px,
+      transparent 3.54px
+    ),
+    linear-gradient(
+      to bottom,
+      #000000 0%,
+      #000000 47%,
+      #221414 64%,
+      #472a2a 79%,
+      #673d3d 100%
+    );
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
 .site-header-bar {
   height: 22px;
-  background: linear-gradient(to bottom, #535353, #444444, #3c3c3c);
+  background: linear-gradient(
+    to bottom,
+    #535353 0%,
+    #4f4f4f 15%,
+    #444444 50%,
+    #3e3e3e 82%,
+    #3b3b3b 100%
+  );
 }
 
 .site-header-bar-inner {
@@ -68,17 +96,22 @@ body {
 
 .site-header .title {
   color: #eee;
+  font-size: 2.7rem;
+  font-weight: 700;
   text-shadow: 3px 3px 5px #000;
   letter-spacing: 0.9px;
-  font-family:
-    Sans Normalcy,
-    Nanum Gothic,
-    Arial,
-    sans-serif;
+  font-family: "Sans Normalcy", Arial, sans-serif;
+}
+
+@media (max-width: 768px) {
+  .site-header .title {
+    font-size: 1.9rem;
+  }
 }
 
 .site-header .subtitle {
   color: #f0f0c0;
+  font-family: "Trebuchet MS", Trebuchet, Verdana, Arial, Helvetica;
   font-weight: bold;
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.8);
 }
@@ -96,6 +129,11 @@ main.section {
   flex: 1;
   padding-top: 1.25rem;
   padding-bottom: 1.25rem;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.055) 0px,
+    rgba(249, 249, 249, 0) 234px
+  );
 }
 
 .editor-wrap {
