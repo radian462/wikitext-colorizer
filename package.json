@@ -1,5 +1,6 @@
 {
   "name": "wikitext-colorizer",
+  "license": "AGPL-3.0-or-later",
   "module": "src/colorizer.ts",
   "type": "module",
   "private": true,

@@ -10,3 +10,13 @@ cd wikitext-colorizer
 bun install
 bun run build
 ```
+
+## Dependencies
+
+- [@wdprlib/parser](https://github.com/r74tech/wdpr/tree/develop/packages/parser) (AGPL-3.0)
+- [Bulma](https://bulma.io) (MIT)
+- [PurgeCSS](https://purgecss.com) (MIT)
+
+## License
+
+[AGPL-3.0-or-later](./LICENSE)
