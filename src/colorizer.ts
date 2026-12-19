@@ -94,21 +94,18 @@ export class Colorizer {
       if (token.type === "EOF") break;
 
       switch (this.mode) {
-        case "normal": {
+        case "normal":
+          i = this.processInNormal(token, i);
           break;
-        }
-
-        case "scope": {
+        case "scope":
+          this.processInScope(token, i);
           break;
-        }
-
-        case "tag": {
+        case "tag":
+          this.processInTag(token, i);
           break;
-        }
-
-        case "raw_block": {
+        case "raw_block":
+          this.processInRawBlock(token, i);
           break;
-        }
       }
     }
 
@@ -136,4 +133,290 @@ export class Colorizer {
     this.output += `${lead}##${this.color}|${core}##${trail}`;
     this.buf = "";
   }
+
+  /**
+   * =が区切り線か否かを判定
+   */
+  private isSeparatorLine(startIdx: number): boolean {
+    let count = 0;
+    for (let j = startIdx; j < this.tokens.length; j++) {
+      const t = this.tokens[j]!;
+      if (t.type === "NEWLINE" || t.type === "EOF") break;
+      if (t.type !== "EQUALS") return false;
+      count++;
+    }
+    return count >= 4;
+  }
+
+  /**
+   * 指定した終了トークンが出現する位置を探す。
+   *
+   * @param startIdx 検索を開始する開始トークンの位置
+   * @param endType 探す終了トークンの種別
+   * @param sameLine true の場合、改行をまたがずに同一行内のみ検索する
+   * @returns 見つかった位置のインデックス（見つからなければ -1）
+   */
+  private findClosing(
+    startIdx: number,
+    endType: TokenType,
+    sameLine: boolean,
+  ): number {
+    for (let j = startIdx + 1; j < this.tokens.length; j++) {
+      const t = this.tokens[j]!;
+      if (t.type === "EOF") return -1;
+      if (sameLine && t.type === "NEWLINE") return -1;
+      if (t.type === endType) return j;
+    }
+    return -1;
+  }
+
+  /**
+   * `[ ... ]` の中身が外部リンクのURL形式（`http://`, `https://`, `/` 始まり）かを判定する。
+   *
+   * @param openIdx 開始の `[` トークンの位置
+   * @param closeIdx 対応する `]` トークンの位置
+   * @returns URL形式であれば true
+   */
+  private isUrlBracket(openIdx: number, closeIdx: number): boolean {
+    let inner = "";
+    for (let j = openIdx + 1; j < closeIdx; j++) {
+      inner += this.tokens[j]!.value;
+    }
+    return /^(?:https?:\/\/|\/)/i.test(inner);
+  }
+
+  private processInNormal(token: Token, i: number): number {
+    const prev = this.tokens[i - 1];
+    const next = this.tokens[i + 1];
+
+    // 改行の場合は定義リスト判定を解除
+    if (token.type === "NEWLINE") {
+      this.inDefList = false;
+      this.flush();
+      this.output += token.value;
+      return i;
+    }
+
+    // 文中の _ は通常テキスト（行末の「 _」のみ強制改行として素通し）
+    if (token.type === "UNDERSCORE") {
+      const isLineBreak =
+        prev?.type === "WHITESPACE" &&
+        (!next || next.type === "NEWLINE" || next.type === "EOF");
+      if (isLineBreak) {
+        this.flush();
+        this.output += token.value;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // = は行頭の「= 」（中央揃え）と「====」（区切り）のみ構文扱い
+    if (token.type === "EQUALS") {
+      if (token.lineStart && next?.type === "WHITESPACE") {
+        this.flush();
+        this.output += token.value;
+      } else if (token.lineStart && this.isSeparatorLine(i)) {
+        this.flush();
+        while (this.tokens[i]?.type === "EQUALS") {
+          this.output += this.tokens[i]!.value;
+          i++;
+        }
+        i--;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // : は定義リスト（行頭「: 」とその後の「 : 」）のみ構文扱い
+    if (token.type === "COLON") {
+      if (token.lineStart && next?.type === "WHITESPACE") {
+        this.flush();
+        this.output += token.value;
+        this.inDefList = true;
+      } else if (
+        this.inDefList &&
+        prev?.type === "WHITESPACE" &&
+        next?.type === "WHITESPACE"
+      ) {
+        this.flush();
+        this.output += token.value;
+        this.inDefList = false;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // 行頭見出し（+ / ++ / +*）は後ろに空白がある場合のみ構文扱い
+    if (token.type === "HEADING_MARKER") {
+      if (next?.type === "WHITESPACE") {
+        this.flush();
+        this.output += token.value;
+      } else if (
+        next?.type === "STAR" &&
+        this.tokens[i + 2]?.type === "WHITESPACE"
+      ) {
+        this.flush();
+        this.output += token.value + next.value;
+        i++;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // 行頭リスト（* / #）は後ろに空白があるときのみ構文扱い
+    if (token.type === "LIST_BULLET" || token.type === "LIST_NUMBER") {
+      if (next?.type === "WHITESPACE") {
+        this.flush();
+        this.output += token.value;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // 行頭引用（>）は後ろが空白・改行・EOF のときのみ
+    if (token.type === "BLOCKQUOTE_MARKER") {
+      if (
+        !next ||
+        next.type === "WHITESPACE" ||
+        next.type === "NEWLINE" ||
+        next.type === "EOF"
+      ) {
+        this.flush();
+        this.output += token.value;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // 既存の色指定 ##color|text## はスキップ
+    if (token.type === "COLOR_MARKER") {
+      const closeIdx = this.findClosing(i, "COLOR_MARKER", true);
+      let hasPipe = false;
+      if (closeIdx !== -1) {
+        for (let j = i + 1; j < closeIdx; j++) {
+          if (this.tokens[j]!.type === "PIPE") {
+            hasPipe = true;
+            break;
+          }
+        }
+      }
+      if (closeIdx !== -1 && hasPipe) {
+        this.flush();
+        this.output += token.value;
+        this.mode = "scope";
+        this.scopeEnd = "COLOR_MARKER";
+      } else {
+        this.flush();
+        this.output += token.value;
+      }
+      return i;
+    }
+
+    // [URL text]の構文を外部リンクとしてスキップ（[データ削除済] や未閉じ [ は通常テキスト）
+    if (token.type === "BRACKET_OPEN") {
+      const closeIdx = this.findClosing(i, "BRACKET_CLOSE", true);
+      if (closeIdx !== -1 && this.isUrlBracket(i, closeIdx)) {
+        this.flush();
+        this.output += token.value;
+        this.mode = "scope";
+        this.scopeEnd = "BRACKET_CLOSE";
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // @@ ... @@（空白のみはスキップ、文字があれば外側を囲む）
+    if (token.type === "RAW_OPEN") {
+      const closeIdx = this.findClosing(i, "RAW_OPEN", true);
+      if (closeIdx === -1) {
+        this.buf += token.value;
+        return i;
+      }
+      let inner = "";
+      let hasColorMarker = false;
+      for (let j = i + 1; j < closeIdx; j++) {
+        const t = this.tokens[j]!;
+        inner += t.value;
+        if (t.type === "COLOR_MARKER") hasColorMarker = true;
+      }
+      if (!inner.trim() || hasColorMarker) {
+        this.flush();
+        this.output += token.value;
+        this.mode = "scope";
+        this.scopeEnd = "RAW_OPEN";
+      } else {
+        for (let j = i; j <= closeIdx; j++) {
+          this.buf += this.tokens[j]!.value;
+        }
+        i = closeIdx;
+      }
+      return i;
+    }
+
+    if (TEXT_LIKE.has(token.type)) {
+      this.buf += token.value;
+      return i;
+    }
+
+    // インラインスコープ（同一行に閉じがある場合のみ）
+    const inlineEnd = INLINE_SCOPES.get(token.type);
+    if (inlineEnd) {
+      if (this.findClosing(i, inlineEnd, true) !== -1) {
+        this.flush();
+        this.output += token.value;
+        this.mode = "scope";
+        this.scopeEnd = inlineEnd;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // ブロックスコープ（閉じが存在する場合のみ）
+    const blockEnd = BLOCK_SCOPES.get(token.type);
+    if (blockEnd) {
+      if (this.findClosing(i, blockEnd, false) !== -1) {
+        this.flush();
+        this.output += token.value;
+        this.mode = "scope";
+        this.scopeEnd = blockEnd;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    // [[ ... ]] タグ（閉じが存在する場合のみ）
+    if (token.type === "BLOCK_OPEN" || token.type === "BLOCK_END_OPEN") {
+      if (this.findClosing(i, "BLOCK_CLOSE", false) !== -1) {
+        this.flush();
+        this.output += token.value;
+        this.mode = "tag";
+        this.tagIsClose = token.type === "BLOCK_END_OPEN";
+        this.tagDepth = 1;
+        this.tagName = null;
+        this.subName = null;
+      } else {
+        this.buf += token.value;
+      }
+      return i;
+    }
+
+    this.flush();
+    this.output += token.value;
+    return i;
+  }
+
+  private processInScope(token: Token, i: number): void {}
+
+  private processInTag(token: Token, i: number): void {}
+
+  private processInRawBlock(token: Token, i: number): void {}
 }
