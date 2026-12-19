@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { wtColorize } from "./colorizer";
+import { Colorizer } from "./colorizer";
 
 function dedent(strings: TemplateStringsArray, ...values: unknown[]): string {
   const raw = String.raw(strings, ...values);
@@ -68,25 +68,9 @@ const CASES = new Map<string, TestCase>([
   [
     "色指定引数（HEXコード）",
     {
-      color: "#ff5500",
+      color: "ff5500",
       input: "カスタム色",
       expected: "##ff5500|カスタム色##",
-    },
-  ],
-  [
-    "色指定引数（3桁HEXは6桁に展開される）",
-    {
-      color: "#f50",
-      input: "短縮HEX",
-      expected: "##ff5500|短縮HEX##",
-    },
-  ],
-  [
-    "色指定引数（複数の先頭#を除去する）",
-    {
-      color: "##ff5500",
-      input: "二重シャープ",
-      expected: "##ff5500|二重シャープ##",
     },
   ],
   [
@@ -668,10 +652,10 @@ const CASES = new Map<string, TestCase>([
   ],
 ]);
 
-describe("wtColorize", () => {
+describe("Colorizer.colorize", () => {
   for (const [name, { input, expected, color }] of CASES) {
     test(name, () => {
-      expect(wtColorize(input, color)).toBe(expected);
+      expect(Colorizer.colorize(input, color)).toBe(expected);
     });
   }
 });

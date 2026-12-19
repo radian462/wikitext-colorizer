@@ -1,4 +1,4 @@
-import { wtColorize } from "./colorizer";
+import { Colorizer } from "./colorizer";
 
 const PRESETS = ["blue", "red", "green", "purple", "orange"] as const;
 
@@ -65,7 +65,7 @@ function setDropdownOpen(open: boolean) {
 }
 
 function render() {
-  outputEl.value = wtColorize(inputEl.value, currentColor);
+  outputEl.value = Colorizer.colorize(inputEl.value, currentColor);
   copyBtn.disabled = !outputEl.value;
 }
 

@@ -414,9 +414,61 @@ export class Colorizer {
     return i;
   }
 
-  private processInScope(token: Token, i: number): void {}
+  private processInScope(token: Token, _i: number): void {
+    this.output += token.value;
+    if (token.type === this.scopeEnd) {
+      this.mode = "normal";
+      this.scopeEnd = null;
+    }
+  }
 
-  private processInTag(token: Token, i: number): void {}
+  private processInTag(token: Token, _i: number): void {
+    this.output += token.value;
 
-  private processInRawBlock(token: Token, i: number): void {}
+    if (token.type === "IDENTIFIER") {
+      if (!this.tagName) {
+        this.tagName = token.value.toLowerCase();
+      } else if (!this.subName) {
+        this.subName = token.value.toLowerCase();
+      }
+    }
+
+    if (token.type === "BLOCK_OPEN" || token.type === "BLOCK_END_OPEN") {
+      this.tagDepth++;
+    } else if (token.type === "BLOCK_CLOSE") {
+      this.tagDepth--;
+      if (this.tagDepth === 0) {
+        if (
+          !this.tagIsClose &&
+          this.tagName &&
+          (RAW_BLOCKS.has(this.tagName) ||
+            (this.tagName === "module" && this.subName === "css"))
+        ) {
+          this.mode = "raw_block";
+          this.rawBlockTag = this.tagName;
+        } else {
+          this.mode = "normal";
+        }
+        this.tagName = null;
+        this.subName = null;
+      }
+    }
+  }
+
+  private processInRawBlock(token: Token, i: number): void {
+    this.output += token.value;
+    const nextToken = this.tokens[i + 1];
+
+    if (
+      token.type === "BLOCK_END_OPEN" &&
+      nextToken?.value.toLowerCase() === this.rawBlockTag
+    ) {
+      this.mode = "tag";
+      this.tagIsClose = true;
+      this.tagDepth = 1;
+      this.tagName = null;
+      this.subName = null;
+      this.rawBlockTag = null;
+    }
+  }
 }
