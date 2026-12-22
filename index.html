@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Wikitext Colorizer</title>
-    <link rel="stylesheet" href="./node_modules/bulma/css/bulma.min.css" />
+    <link
+      rel="stylesheet"
+      href="./node_modules/bulma/css/versions/bulma-no-dark-mode.min.css"
+    />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -25,7 +28,7 @@
       </div>
     </header>
 
-    <main class="section">
+    <main class="section editor-section">
       <div class="container is-max-desktop editor-wrap">
         <div class="editor-grid">
           <div class="editor-pane">
@@ -51,7 +54,7 @@
           <div class="dropdown is-up is-right" id="color-dropdown">
             <button class="button" id="color-trigger">
               <span class="color-dot" id="color-dot"></span>
-              <span id="color-label">blue</span>
+              <span class="color-label" id="color-label">blue</span>
             </button>
             <div class="dropdown-menu">
               <div class="dropdown-content p-3 color-popover">
